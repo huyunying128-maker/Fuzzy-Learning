@@ -1,10 +1,4 @@
-"""
-Top-level runner for the fuzzy partition-weighted learning repository.
-
-The runner executes selected stages of the repository while preserving the modular
-file organization. It is a convenience entry point; every script can also be run
-separately from its own folder.
-"""
+"""Use python run_all.py --download --resume for R7. Use --stage legacy for the original workflow."""
 
 from __future__ import annotations
 
@@ -214,7 +208,7 @@ def build_commands(args: argparse.Namespace) -> List[List[str]]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run selected fuzzy partition-weighted learning stages.")
-    parser.add_argument("--stage", default="all", help="all or comma-separated stages: prepare,split,regression,classification,appendix,figures")
+    parser.add_argument("--stage", default="all", help="legacy or comma-separated stages: prepare,split,regression,classification,appendix,figures")
     parser.add_argument("--dataset", choices=["all", "concrete", "superconductivity", "mnist"], default="all")
     parser.add_argument("--processed-dir", type=Path, default=PROJECT_ROOT / "data" / "processed")
     parser.add_argument("--split-dir", type=Path, default=PROJECT_ROOT / "data" / "splits")
@@ -237,7 +231,16 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    stage_parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    stage_parser.add_argument("--stage", default="r7")
+    selected, options = stage_parser.parse_known_args()
+    if selected.stage in ("r7", "all"):
+        from run_r7 import main as run_revision
+        run_revision(options)
+        return
     args = parse_args()
+    if args.stage == "legacy":
+        args.stage = "all"
     commands = build_commands(args)
     for command in commands:
         run_command(command, dry_run=args.dry_run)
